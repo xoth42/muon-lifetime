@@ -142,7 +142,7 @@ def main():
     ax.scatter(vals / 1000, counts, s=16, color="0.1", lw=0, zorder=3, rasterized=True,
                label=f"All {ts.size} recorded decays (no binning)")
     ax.axvspan(0, 0.5, color="tab:red", alpha=0.15, zorder=0, label="Excluded: < 500 ns")
-    ax.set_xlim(0, 10)  # zoom: beyond 10 us only the flat background C remains
+    ax.set_xlim(0, 20)
     ax.set_ylim(0, None)
     ax.set_xlabel(r"Time between two clicks, decay time $t$ ($\mu$s)", fontsize=FS)
     ax.set_ylabel("Decays recorded per 20 ns", fontsize=FS)
@@ -150,28 +150,6 @@ def main():
     ax.tick_params(labelsize=FS - 2)
     ax.grid(alpha=0.3)
     ax.legend(fontsize=FS - 2, markerscale=2, framealpha=0.95)
-    # inset: the 10-20 us tail cut from the main view, so every recorded decay is shown
-    ins = ax.inset_axes([0.42, 0.2, 0.55, 0.38])
-    tail = vals >= 10000
-    ins.plot(tt / 1000, (r["A0"] * np.exp(-tt / r["tau"]) + r["B"]) * 20 / sf.BIN_NS, color="tab:blue", lw=2.5, zorder=1)
-    ins.scatter(vals[tail] / 1000, counts[tail], s=12, color="0.1", lw=0, zorder=3, rasterized=True)
-    ins.set_xlim(10, 20)
-    ins.set_ylim(0, counts[tail].max() + 1)
-    ins.set_title(r"Tail, 10–20 $\mu$s", fontsize=FS - 3)
-    ins.tick_params(labelsize=FS - 5)
-    ins.grid(alpha=0.3)
-    # show where the inset's y range sits on the main axis: a box at the right edge of the main plot
-    # covering the inset's 0..ymax, with lines from it to the inset's top-left and bottom-left corners
-    from matplotlib.patches import ConnectionPatch, Rectangle
-    ytop = ins.get_ylim()[1]
-    ax.add_patch(Rectangle((9.55, 0), 0.45, ytop, fill=False, ec="tab:red", lw=2, zorder=5, clip_on=False))
-    for xa, xb in ((9.55, 10), (10, 20)):  # box top corners -> inset bottom corners
-        ax.add_artist(ConnectionPatch(xyA=(xa, ytop), coordsA=ax.transData, xyB=(xb, 0), coordsB=ins.transData,
-                                      color="tab:red", lw=1.5, ls="--", zorder=5))
-    ax.annotate(f"0–{ytop:.0f}", xy=(9.55, ytop), xytext=(8.6, 45), fontsize=FS - 4, color="tab:red",
-                arrowprops=dict(arrowstyle="-", color="tab:red", lw=1))
-    ins.spines[:].set_edgecolor("tab:red")
-    ins.spines[:].set_linewidth(1.5)
     fig.tight_layout()
     fig.savefig(HERE / "fig_poster_primary.pdf", dpi=200)
     plt.close(fig)
