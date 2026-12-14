@@ -1,0 +1,498 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,siunitx,pdflscape}
+\title{Muon Lifetime --- Scratch Work and Poster Preparation}
+\date{\today}
+\makeatletter\let\inputrows\@@input\makeatother
+\begin{document}
+\maketitle
+\input{ratio.tex}
+\input{poster_numbers.tex}
+
+\noindent\textbf{Contents.} (1) Poster panels: draft content, numbers and figures.
+(2) Data interpretation and run tables. (3) Per-run decay figures. (4) Floor ratio.
+(5) Fit sensitivity checks. (6) Notes on the lab sheet.
+Everything is rebuilt from the raw \texttt{.data} files by \texttt{scratch/build.sh}.
+
+\section*{1. Poster panels: draft content}
+Recommended analysis for every poster number: weighted least-squares fit of $N(t)=A e^{-t/\tau}+C$
+with $\sqrt{N}$ errors, 500\,ns bins, fit window 500\,ns--20\,\si{\micro\second}
+(\texttt{scratch\_poster.py}). Below, each poster panel gets suggested text, numbers and a figure or table.
+Wording is a starting point, to be edited.
+
+\subsection*{Headline numbers}
+\begin{center}
+\small
+\begin{tabular}{p{0.42\textwidth} p{0.5\textwidth}}
+\toprule
+Quantity & Value \\
+\midrule
+$\tau$, floor 3 (runs 1+2) & $\tauThree$\,\si{\micro\second} \\
+$\tau$, floor 10 (runs 1+2) & $\tauTen$\,\si{\micro\second} \\
+$\tau$, all data (\nAll\ decays, \hoursAll\,h) & $\tauAll$\,\si{\micro\second} \\
+$G_F$ (from all-data $\tau$) & $\GFall$\,GeV$^{-2}$ \newline (PDG $1.1664$; ours is $+\GFdiff\%$) \\
+Stop rate, floor 3 / floor 10 & $\rateThree$ / $\rateTen$ per hour \\
+$\mathcal{R}=R_{10}/R_3$ (background-subtracted, $t<500$\,ns excess removed) & $\Rcorr$ \ (raw decay counts: $\Rraw$) \\
+Charge ratio $\rho=N_+/N_-$ from $\tau$ & $\rhoVal$ \ (expected $\approx1.2$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Abstract on the current poster needs updating.} It quotes $2.00\pm0.03$ and
+$1.88\pm0.02$\,\si{\micro\second}: these are single runs (Floor3\_run1 and Floor10\_run2) from the old
+notebook fit starting at 75\,ns, not floor averages. The stopping-rate ratio $1.5545\pm0.0012$ is not
+reproduced by any combination of these data files (raw ratio $\Rraw$, corrected $\Rcorr$); its source should be
+checked. $G_F=(1.220\pm0.009)\times10^{-5}$ becomes $\GFall$. Suggested abstract:
+\begin{quote}\small
+Using a plastic scintillator and PMT, we recorded \nAll\ muon decays over \hoursAll\ hours on the 3rd and
+10th floors of the LGRT. Fitting the decay-time distribution to an exponential plus constant background
+gives $\tau = \tauAllTot$\,\si{\micro\second}, below the free-muon value because $\mu^-$ are captured
+by carbon nuclei. From $\tau$ we obtain $G_F = \GFall$\,GeV$^{-2}$. The muon stopping rate is
+$\mathcal{R}=\Rcorr$ times higher on the 10th floor than on the 3rd.
+\end{quote}
+
+\subsection*{Data panel --- Primary Data}
+\textbf{Text idea.} Measured quantity: the time between a muon entering (first flash) and its decay
+electron (second flash), recorded in 20\,ns clock ticks up to 20\,\si{\micro\second}. Each line of the data
+file is one decay ($<40000$\,ns) or a count of muons that passed through (timeouts), with a Unix time stamp.
+Four runs: floor 3 (11/04, 11/23; 120\,h, 143\,h) and floor 10 (11/09, 11/17; 190\,h, 146\,h);
+PMT $-770$\,V, discriminator 180\,mV. \nAll\ decays and $1.7\times10^7$ incident muons in total.
+\textbf{Figure:} Fig.~\ref{fig:poster-primary} (every recorded decay, no binning, with the fit).
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_poster_primary.pdf}
+\caption{Poster \emph{Primary Data} figure: all \nAll\ recorded decays (each 20\,ns time value is one point,
+no binning), the fit over 500\,ns--20\,\si{\micro\second}, and the excluded early-time region.}
+\label{fig:poster-primary}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_poster_primary_opt4.pdf}
+\caption{Alternative primary figure. Main: first 4\,\si{\micro\second}, where decays below 500\,ns (red)
+depart from the exponential (dashed: fit extended into the excluded region). Inset: all data, 0--20\,\si{\micro\second}.}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_poster_primary_floors.pdf}
+\caption{As above, floors separated (floor 3 blue, floor 10 green), each with its own fit from 500\,ns.
+Against a fit from 1\,\si{\micro\second}, floor 10 still has an excess of $+3.9\sigma$ in 500--760\,ns
+(floor 3: $+1.0\sigma$), so the early-time effect may reach past 500\,ns on floor 10.}
+\end{figure}
+
+\subsection*{Data panel --- Additional Data / Measurements}
+\textbf{Text idea.} Detector checks: HV set with a DVM ($-7.7$\,V test point $\Rightarrow -770$\,V);
+threshold $+0.18$\,V. Singles rates 5.6--8.8\,Hz. Daily monitoring of the data shows the number of
+very short ($<200$\,ns) events roughly doubling on floor 10 from 11/20, while the singles rate is
+flat. This is an instrumental (afterpulse-like) effect, so the fit starts at 500\,ns.
+\textbf{Figure:} Fig.~\ref{fig:poster-early}, or Table~1 (run table) as a compact data table.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_poster_early.pdf}
+\caption{Poster \emph{Additional Data} figure: decays with $t<200$\,ns per day for each run.}
+\label{fig:poster-early}
+\end{figure}
+
+\subsection*{Data panel --- Data Summary}
+\textbf{Text idea (bullets).}
+\begin{itemize}
+  \item \nAll\ decays in \hoursAll\,h; stop rate $\rateThree$\,/h (floor 3), $\rateTen$\,/h (floor 10).
+  \item The lifetime is stable from day to day on floor 3 and on floor 10 run 1.
+  \item Early-time excess on floor 10 ($+6.8\sigma$ and $+10.8\sigma$ in the first 500\,ns bin), removed by the 500\,ns fit start.
+  \item Two floor-3 runs differ in background and singles rate but agree in $\tau$ within $1.4\sigma$.
+\end{itemize}
+
+\subsection*{Analysis panel --- Model and Data Analysis}
+\textbf{Text idea.} Model $N(t) = A e^{-t/\tau} + C$: $A$ = decays at $t=0$, $\tau$ = mean lifetime,
+$C$ = flat background from uncorrelated muon pairs. Weighted least squares with $\sigma_i=\sqrt{N_i}$,
+500\,ns bins (so every bin has enough counts for $\sqrt{N}$ errors). Assumptions: one effective lifetime
+(mixture of $\mu^+$ and $\mu^-$), constant background, timing linear at 20\,ns resolution.
+Result: $\tau = \tauAll$\,\si{\micro\second}.
+$G_F$ from $\tau^{-1} = G_F^2 m_\mu^5/(192\pi^3)$ (natural units, $\hbar=c=1$).
+\textbf{Figure:} Fig.~\ref{fig:poster-t0} (lifetime vs fit start). It shows why 500\,ns was chosen and that all
+four runs agree from there on.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_poster_t0scan.pdf}
+\caption{Poster \emph{Analysis} figure: fitted lifetime vs fit start for every run, with the free-$\mu^+$
+and $\mu^-$-in-carbon lifetimes.}
+\label{fig:poster-t0}
+\end{figure}
+
+\textbf{Interpretation / comparison ideas.}
+\begin{itemize}
+  \item $\tau$ lies between $\tau_{\mu^-,\mathrm{C}} = 2.043$ and $\tau_{\mathrm{free}} = 2.197$\,\si{\micro\second},
+        as expected for a mixture of $\mu^-$ (captured in carbon) and $\mu^+$ (free decay).
+  \item Charge ratio from $1/\tau = (1/\tau_- + \rho/\tau_+)/(1+\rho)$: $\rho = \rhoVal$. With the
+        accepted $\rho\approx1.2$ one expects $\tau=\tauRhoOneTwo$\,\si{\micro\second}, $\tauRhoSigma\sigma$ above our value.
+        This is consistent, but $\rho$ is weakly constrained because $\tau$ is very sensitive to it.
+  \item $G_F$ is $\GFdiff\%$ above PDG because the formula assumes free decay; using $\tau_{\mathrm{obs}}<\tau_{\mathrm{free}}$
+        biases $G_F$ up. That is a physics point worth stating on the poster.
+  \item $\mathcal{R} = \Rcorr > 1$: more muons stop per hour on the 10th floor. Muons that would stop
+        on floor 3 are lost to decay in flight and to the seven concrete floors in between. The ratio of
+        incident (singles) rates is similar ($\approx1.27$), so the stopped fraction per incident muon is about the
+        same on both floors.
+\end{itemize}
+
+\subsection*{Uncertainty Analysis panel}
+\textbf{Text idea.} The statistical uncertainty comes from the $\sqrt{N}$ errors on each bin. Systematics are
+estimated by redoing the fit with other reasonable choices and taking the largest change. The dominant systematic
+is the fit start (sensitivity to the early-time excess), followed by the floor-to-floor difference.
+\textbf{Table} (all data, $\tau=2.064$\,\si{\micro\second}):
+\begin{center}
+\begin{tabular}{l c c}
+\toprule
+Source & $\delta\tau$ (\si{\micro\second}) & relative (\%) \\
+\midrule
+\inputrows poster_syst.tex
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Propagation.} $\delta G_F/G_F = \tfrac12\,\delta\tau/\tau$, so the 2.3\% lifetime uncertainty gives
+1.2\% on $G_F$. For the floor ratio,
+\[ \frac{\delta\mathcal{R}}{\mathcal{R}} = \sqrt{\left(\frac{\delta R_{10}}{R_{10}}\right)^2+\left(\frac{\delta R_3}{R_3}\right)^2},
+\qquad \delta R = \frac{\sqrt{N}}{T}\ \text{plus the background uncertainty.} \] Live time is from epoch stamps ($\pm1$\,s), so it is negligible.
+
+\subsection*{References and Acknowledgements}
+\begin{enumerate}\small
+  \item T.~E.~Coan and J.~Ye, \emph{Muon Physics} (user's manual), TeachSpin Inc., Buffalo, NY.
+  \item Particle Data Group, S.~Navas \emph{et al.}, ``Review of Particle Physics,'' Phys.\ Rev.\ D \textbf{110}, 030001 (2024): $\tau_\mu = 2.1969811(22)$\,\si{\micro\second}, $G_F = 1.1663788(6)\times10^{-5}$\,GeV$^{-2}$.
+  \item R.~A.~Reiter \emph{et al.}, ``Precise measurements of the mean lives of $\mu^+$ and $\mu^-$ mesons in carbon,'' Phys.\ Rev.\ Lett.\ \textbf{5}, 22 (1960).
+  \item B.~Rossi, \emph{High-Energy Particles} (Prentice-Hall, 1952).
+  \item UMass Amherst P440, \emph{Muon lifetime experiment: Standard Operating Procedure} (Fall 2026).
+\end{enumerate}
+Please check the citation details (volume and page numbers) against the originals before printing.
+\textbf{Acknowledgements idea:} course instructor(s) and TA for the apparatus and SOP; LGRT room access (LGRT 1033 / floor 3).
+\clearpage
+
+\section*{2. Data and run tables}
+
+\section*{Data interpretation (TeachSpin manual, ``Data file format'')}
+Each \texttt{.data} line is \texttt{<int> <epoch>}.
+\begin{itemize}
+  \item \texttt{int} $< 40000$: time between successive scintillator flashes in ns
+        $\Rightarrow$ one decay candidate (one stopped muon).
+  \item \texttt{int} $\geq 40000$: $40000 + n$, where $n$ is the number of timeouts in
+        that second (muon entered, no second flash within the \SI{40}{\micro\second} window).
+  \item \texttt{epoch}: PC Unix time in seconds since 1970-01-01 00:00:00 UTC.
+\end{itemize}
+Hence: muon decays $=$ number of lines with \texttt{int}$<40000$;
+incident muons $=$ decays $+\sum n$;
+run time $=$ last epoch $-$ first epoch (no gaps $>\SI{7}{s}$ in any file, so this is the live time).
+Dates are converted to US Eastern (EST).
+
+\textbf{Fit:} weighted least squares of $N(t) = A e^{-t/\tau} + C$ to the decay-time histogram,
+with plain Poisson error bars $\sigma_i=\sqrt{N_i}$ on every bin ($\sigma=1$ for an empty bin).
+Parameter uncertainties are the square roots of the diagonal of the fit covariance computed from
+those $\sqrt{N}$ errors (no rescaling by $\chi^2$); $\chi^2 = \sum (N_i - f_i)^2/N_i$.
+Bins are \SI{0.5}{\micro\second} wide, as the lab SOP specifies (``bin width of 0.5\,\si{\micro\second}''); all plots of the data itself are unbinned. Bins start at the fit start
+$t_0 = 80$\,ns and ending at \SI{20}{\micro\second}. Decay times are recorded in 20\,ns clock
+ticks, so each bin is placed at its mean tick value. \SI{500}{ns} bins keep every bin at
+$\geq 4$ counts. With narrow bins the $\sqrt{N}$ weights are biased because most tail bins
+hold 0--3 counts (see sensitivity check 1). $A$ and $C$ are in counts per 500\,ns bin, and $A$
+is quoted at $t=0$. (In the tables $C$ is written $B$.)
+$G_F$ from $\tau^{-1} = G_F^2 m_\mu^5/(192\pi^3\hbar^6)$ (natural units),
+$\delta G_F = G_F\,\delta\tau/2\tau$. Combined rows refit the pooled decay times.
+Generated by \texttt{scratch\_fits.py}.
+
+\begin{landscape}
+\begin{table}[p]
+\centering
+\caption{Run table. $\tau$ fitted with decays below 500\,ns discarded. Time as h:mm:ss.}
+\begin{tabular}{l c c c c r r}
+\toprule
+Run & Floor & Start (EST) & Time & $\tau$ (\si{\micro\second}) & Decays & Incident $\mu$ \\
+\midrule
+\inputrows table_rows.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Derived quantities. $B$ = flat background per \SI{500}{ns} bin;
+$\chi^2$ uses the $\sqrt{N}$ errors; stop rate $=$ decays / run time
+($\sqrt{N}$ error); stop fraction $=$ decays / incident.}
+\begin{tabular}{l c c c c c}
+\toprule
+Run & $B$ (counts/bin) & $\chi^2/\nu$ & Stop rate (hr$^{-1}$) & Singles (Hz) & Stop frac.\ (\%) \\
+\midrule
+\inputrows derived_rows.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{All datasets, every fitted parameter (\texttt{scratch\_allfits.py}).
+Model $N(t) = A_0 e^{-t/\tau} + B$ per 500\,ns bin, least squares with $\sqrt{N}$ errors over $[t_0, 20\,\si{\micro\second})$.
+$A_0$ is the amplitude extrapolated to $t=0$ (counts per 500\,ns bin), $N_\mathrm{fit}$ is the
+number of decays inside the fit window, $p$ is the $\chi^2$ probability.
+$t_0=80$\,ns is the baseline (as in Table~1); $t_0=500$\,ns removes the early-time excess
+(see sensitivity section). \texttt{26-11-04-13-55.data} is identical to Floor3\_run1 and is not repeated.}
+\begin{tabular}{l r r c c c c c c c}
+\toprule
+Dataset & $t_0$ (ns) & $N_\mathrm{fit}$ & $A_0$ & $\tau$ (\si{\micro\second}) & $B$ (counts/bin) &
+$\chi^2/\nu$ & $\chi^2_\nu$ & $p$ & $G_F$ ($10^{-5}$\,GeV$^{-2}$) \\
+\midrule
+\inputrows allfits_rows.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\end{landscape}
+
+
+\clearpage
+
+\section*{3. Decay events, per run (\texttt{scratch\_events.py})}
+All plots are linear and unbinned, one per page. For each run there are two figures.
+\begin{itemize}
+  \item \textbf{Decay curve} (two panels, data drawn on top of the fits). Top, no bins: the fitted decay
+        $N(t)=A e^{-t/\tau}+C$ with every recorded decay as scatter, one point per recorded decay-time value
+        (the counter's 20\,ns ticks) at the number of decays with that value; outliers in red.
+        The fit itself is the $\sqrt{N}$ fit to 500\,ns bins described above. Bottom: each decay event, sorted by decay time, is one point at $(t_k,\ N(\geq t_k))$,
+        where $N(\geq t)$ is the number of events with decay time between $t$ and 20\,\si{\micro\second}.
+        The fit curves are the same quantity predicted by the $\sqrt{N}$ fits,
+        $N_\mathrm{model}(\geq t) = \frac{1}{w}\left[A\tau\left(e^{-t/\tau}-e^{-T/\tau}\right) + C\,(T-t)\right]$,
+        with $w=500$\,ns and $T=20$\,\si{\micro\second}.
+  \item \textbf{Events vs date:} each decay event's decay time against when it was recorded.
+\end{itemize}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_decay_Floor3_run1.pdf}
+\caption{Floor3\_run1: linear scale, data drawn on top of the fits.
+\textbf{Top (no bins):} every recorded decay, shown at the counter's own 20\,ns resolution: one point per
+recorded decay-time value, at the number of decays recorded with exactly that value. The fitted decays
+$N(t)=A e^{-t/\tau}+C$ from 80\,ns (orange dashed) and 500\,ns (blue) are rescaled to per-20\,ns-tick
+($\times 20/500$) and drawn underneath. Red points are values whose count is improbably high under the 500\,ns
+fit (Poisson $P<10^{-4}$), i.e.\ the early-time outliers near $t=0$.
+\textbf{Bottom:} unbinned decay curve; each point is one recorded decay event at its decay time $t$ against the
+number of events with decay time $\geq t$, with the same fits. Legends give $\tau$, $A$, $C$ and $\chi^2/\nu$.}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_dates_Floor3_run1.pdf}
+\caption{Floor3\_run1: every decay event, decay time vs the date and time it was recorded (from the epoch stamp).}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_decay_Floor3_run2.pdf}
+\caption{Floor3\_run2: linear scale, data drawn on top of the fits.
+\textbf{Top (no bins):} every recorded decay, shown at the counter's own 20\,ns resolution: one point per
+recorded decay-time value, at the number of decays recorded with exactly that value. The fitted decays
+$N(t)=A e^{-t/\tau}+C$ from 80\,ns (orange dashed) and 500\,ns (blue) are rescaled to per-20\,ns-tick
+($\times 20/500$) and drawn underneath. Red points are values whose count is improbably high under the 500\,ns
+fit (Poisson $P<10^{-4}$), i.e.\ the early-time outliers near $t=0$.
+\textbf{Bottom:} unbinned decay curve; each point is one recorded decay event at its decay time $t$ against the
+number of events with decay time $\geq t$, with the same fits. Legends give $\tau$, $A$, $C$ and $\chi^2/\nu$.}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_dates_Floor3_run2.pdf}
+\caption{Floor3\_run2: every decay event, decay time vs the date and time it was recorded (from the epoch stamp).}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_decay_Floor10_run1.pdf}
+\caption{Floor10\_run1: linear scale, data drawn on top of the fits.
+\textbf{Top (no bins):} every recorded decay, shown at the counter's own 20\,ns resolution: one point per
+recorded decay-time value, at the number of decays recorded with exactly that value. The fitted decays
+$N(t)=A e^{-t/\tau}+C$ from 80\,ns (orange dashed) and 500\,ns (blue) are rescaled to per-20\,ns-tick
+($\times 20/500$) and drawn underneath. Red points are values whose count is improbably high under the 500\,ns
+fit (Poisson $P<10^{-4}$), i.e.\ the early-time outliers near $t=0$.
+\textbf{Bottom:} unbinned decay curve; each point is one recorded decay event at its decay time $t$ against the
+number of events with decay time $\geq t$, with the same fits. Legends give $\tau$, $A$, $C$ and $\chi^2/\nu$.}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_dates_Floor10_run1.pdf}
+\caption{Floor10\_run1: every decay event, decay time vs the date and time it was recorded (from the epoch stamp).}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_decay_Floor10_run2.pdf}
+\caption{Floor10\_run2: linear scale, data drawn on top of the fits.
+\textbf{Top (no bins):} every recorded decay, shown at the counter's own 20\,ns resolution: one point per
+recorded decay-time value, at the number of decays recorded with exactly that value. The fitted decays
+$N(t)=A e^{-t/\tau}+C$ from 80\,ns (orange dashed) and 500\,ns (blue) are rescaled to per-20\,ns-tick
+($\times 20/500$) and drawn underneath. Red points are values whose count is improbably high under the 500\,ns
+fit (Poisson $P<10^{-4}$), i.e.\ the early-time outliers near $t=0$.
+\textbf{Bottom:} unbinned decay curve; each point is one recorded decay event at its decay time $t$ against the
+number of events with decay time $\geq t$, with the same fits. Legends give $\tau$, $A$, $C$ and $\chi^2/\nu$.}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_dates_Floor10_run2.pdf}
+\caption{Floor10\_run2: every decay event, decay time vs the date and time it was recorded (from the epoch stamp).}
+\end{figure}
+\clearpage
+\clearpage
+
+\section*{4. Floor ratio}
+$\mathcal{R} = R_{10}/R_3$ using stop rate per hour: $\mathcal{R} = \Rstop$.\\
+Normalised to incident muons (stop fraction ratio): $\mathcal{R}' = \Rfrac$.\\
+Background-subtracted, with decays $<500$\,ns removed and extrapolated with the fitted $\tau$ (Section~1):
+$\mathcal{R} = \Rcorr$.
+The singles rate itself differs between runs (5.6--8.8 Hz), including between the
+two floor-3 runs, so $\mathcal{R}'$ may be the more robust comparison.
+
+\clearpage
+\input{sens_resid_extra.tex}
+\section*{5. Fit sensitivity checks (\texttt{scratch\_sensitivity.py})}
+Question: are the 2.6$\sigma$ floor-3 disagreement and $\chi^2/\nu=3.4$ for Floor10\_run2
+features of the fit or of the data? All fits use $\sqrt{N}$ errors. Decay times are recorded in 20\,ns
+clock ticks (every value is a multiple of 20), so bin widths are multiples of 20\,ns. Unless stated
+otherwise the fit uses 500\,ns bins, starts at 80\,ns and ends at 20\,\si{\micro\second}.
+
+\subsection*{1. Bin width ($\tau$ in \si{\micro\second}; smallest bin count in brackets)}
+\begin{center}\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l cccccc}
+\toprule
+Run & 20\,ns & 100\,ns & 200\,ns & 300\,ns & 500\,ns & 1\,\si{\micro\second} \\
+\midrule
+\inputrows sens_bin.tex
+\bottomrule
+\end{tabular}}
+\end{center}
+With 20\,ns bins, most tail bins have 0--3 counts and the $\sqrt{N}$ weights pull $\tau$ down by up to
+0.2\,\si{\micro\second} (low-count bins get too much weight). Once bins hold a few counts
+($\geq 200$\,ns), $\tau$ is stable to $\approx0.01$--0.02\,\si{\micro\second}. That is why 500\,ns bins are used.
+
+\subsection*{2. Fit start}
+\begin{center}\small
+\begin{tabular}{l cccccc}
+\toprule
+Run & 80\,ns & 160\,ns & 300\,ns & 500\,ns & 1\,\si{\micro\second} & 2\,\si{\micro\second} \\
+\midrule
+\inputrows sens_start.tex
+\bottomrule
+\end{tabular}
+\end{center}
+This is the decisive scan. Both floor-10 runs climb steadily from 1.90/1.97 to
+$\approx 2.04$--2.05\,\si{\micro\second} by a 500\,ns start and then agree with each other.
+Floor-3 runs barely move. A short-time excess on floor 10 is pulling $\tau$ down.
+With a 500\,ns start: Floor3\_run1 vs run2 $= 2.057\pm0.038$ vs $2.133\pm0.038$, a
+\textbf{1.4$\sigma$} difference (1.1$\sigma$ at 1\,\si{\micro\second}), down from 2.6$\sigma$.
+
+\subsection*{3. Fit end}
+\begin{center}\small
+\begin{tabular}{l ccc}
+\toprule
+Run & 10\,\si{\micro\second} & 15\,\si{\micro\second} & 20\,\si{\micro\second} \\
+\midrule
+\inputrows sens_end.tex
+\bottomrule
+\end{tabular}
+\end{center}
+Floor10\_run2 drops to 1.80 with a 10\,\si{\micro\second} end. A shorter window gives the
+early excess more weight, so this is the same effect again. Floor3\_run2 is flat.
+
+\subsection*{4. Two-sample KS tests (model independent), $p$-values}
+\begin{center}\small
+\begin{tabular}{l cccc}
+\toprule
+Pair & 0.08--20\,\si{\micro\second} & 0.08--6\,\si{\micro\second} & 0.5--20\,\si{\micro\second} & 0.5--6\,\si{\micro\second} \\
+\midrule
+\inputrows sens_ks.tex
+\bottomrule
+\end{tabular}
+\end{center}
+Floor10 run1 vs run2: incompatible with the first 500\,ns included ($p\sim10^{-5}$) and
+fully compatible without it ($p=0.68$). Floor3 run1 vs run2 still differ above 500\,ns
+($p=6\times10^{-4}$) but not in 0.5--6\,\si{\micro\second} ($p=0.09$), where the signal
+dominates. So the floor-3 difference is mostly in the \emph{tail}, i.e.\ background level,
+and $B$ is a free parameter in the fit.
+
+\subsection*{5. Stability in time ($\sqrt{N}$ fit per $\sim$24\,h, 0.5\,\si{\micro\second} bins, start 80\,ns)}
+\begin{center}\small
+\begin{tabular}{l c l c c}
+\toprule
+Run & chunks & $\tau$ per chunk (\si{\micro\second}) & $\chi^2$/dof vs const & $p$ \\
+\midrule
+\inputrows sens_time.tex
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{l l c c c c c}
+\toprule
+Run & day start & decays/hr & singles (Hz) & $t<200$\,ns & $t>10\,\si{\micro\second}$/hr & $\tau$ (\si{\micro\second}) \\
+\midrule
+\inputrows sens_daily.tex
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Floor10\_run2 changes on $\sim$11/20}: events with $t<200$\,ns double
+($\approx$105/day $\to\approx$200/day) and decays/hr rise from $\approx66$ to $\approx73$, while the
+singles rate stays flat (8.3--8.6\,Hz). $\tau$ in those days falls to 1.77--1.87. This looks
+like the onset of PMT afterpulsing or electronic ringing (a hardware/environment change), not muon physics.
+\textbf{Floor3\_run2} has a higher singles rate (7.6--8.1 vs 5.5--5.8\,Hz) and about 1.6$\times$ the
+late-time ($t>10\,\si{\micro\second}$) background of run1, consistent with more accidental
+coincidences. Run1 used $-768$\,V / 178\,mV vs $-770$\,V / 180\,mV. The 2\,V/2\,mV change
+seems too small to explain a 37\% singles increase on its own, so check whether the
+detector location or orientation changed.
+
+\subsection*{6. Where the Floor10\_run2 $\chi^2$ comes from (500\,ns bins, start 80\,ns)}
+\begin{center}\small
+\begin{tabular}{c c c c}
+\toprule
+bin (\si{\micro\second}) & $N$ & fit & pull $(N-f)/\sqrt{N}$ \\
+\midrule
+\inputrows sens_resid.tex
+\bottomrule
+\end{tabular}
+\end{center}
+The first bin (80--580\,ns) is $+6.3\sigma$ high and the fit tilts to compensate, which leaves the next
+bins low. $\chi^2 = \chiall$ with all bins. Dropping only the first bin gives $\chi^2=\chidrop$
+($p=\pdrop$). The bad $\chi^2$ is almost entirely the sub-500\,ns excess.
+
+\subsection*{Conclusions from the checks}
+\begin{itemize}
+  \item Floor10\_run2's high $\chi^2$ and low $\tau$ come from an early-time ($\lesssim$300--500\,ns)
+        excess that turns on partway through the run. Start the fit at $\geq 500$\,ns, or cut
+        11/20--11/23, or both. After the cut the two floor-10 runs agree perfectly.
+  \item The floor-3 2.6$\sigma$ difference falls to $\approx1.1$--1.4$\sigma$ with a later fit start. The
+        remaining shape difference is in the background-dominated tail. The two runs had
+        different singles/background levels, so it is not a lifetime difference.
+  \item Proposed default: start the fit at 500\,ns. The values are then
+        $\tau_3 = 2.097\pm0.027$ and $\tau_{10} = 2.044\pm0.021$\,\si{\micro\second} (combined), 1.5$\sigma$ apart;
+        all data together $\tau = 2.064\pm0.017$\,\si{\micro\second},
+        $G_F = (1.201\pm0.005)\times10^{-5}$\,GeV$^{-2}$ (Table~3).
+        The spread of $\tau$ over fit starts of 300--1000\,ns ($\sim$0.02--0.05\,\si{\micro\second})
+        is a reasonable systematic.
+  \item With the early-time excess and the flat background removed, the stop-rate ratio is
+        $\mathcal{R}=\Rcorr$ (raw counts gave $\Rraw$); see Section~1.
+\end{itemize}
+
+\section*{6. Notes / discrepancies with the lab sheet}
+\begin{itemize}
+  \item Sheet row \texttt{Floor3\_run1}: 6296 decays, 2\,431\,106 incident, 119:19:23.
+        File gives 6268, 2\,437\,374, 120:18:36 (epoch span). Sheet values were likely
+        read off the software display at a slightly different stop point.
+  \item Sheet row \texttt{Floor10\_run2} (189:00:30, 13\,605 decays, 5\,986\,150 incident)
+        matches the file \texttt{Floor10\_run1(11-9).data} (190:12:58, 13\,503, 5\,999\,653),
+        not \texttt{Floor10\_run2(11-17)}. Likely a row label swap on the sheet.
+  \item \texttt{26-11-04-13-55.data} is identical in size/content to \texttt{Floor3\_run1(11-4).data}.
+  \item Sheet combined values ($2.00\pm0.03$, $1.88\pm0.02$\,\si{\micro\second}) match single
+        runs (Floor3\_run1, Floor10\_run2) rather than the pooled fits here.
+  \item The two floor-3 runs differ by $2.6\sigma$ in $\tau$ and Floor10\_run2 has
+        $\chi^2/\nu = 3.4$ (baseline fit); see the sensitivity checks.
+  \item All lifetimes are below \SI{2.197}{\micro\second} as expected from $\mu^-$ capture in carbon.
+\end{itemize}
+\end{document}
